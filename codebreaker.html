@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#3b2a7a">
+<title>Codebreaker</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%233b2a7a'/><text x='50' y='70' font-size='58' text-anchor='middle'>🔐</text></svg>">
+<style>
+:root{--tx:#1a1440;--fs:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--br-xl:22px;--acc:#00c2a8;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{font-family:var(--fs);color:var(--tx);min-height:100vh;
+  background:linear-gradient(160deg,#7b6cff 0%,#4b2f9e 52%,#221b5c 100%) fixed;
+  display:flex;justify-content:center;
+  padding:max(14px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom));}
+#wrap{width:100%;max-width:620px;}
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
+.back-btn{display:inline-flex;align-items:center;gap:8px;font-family:inherit;font-size:18px;font-weight:800;color:#fff;background:#5b3fd6;border:none;border-radius:999px;padding:13px 22px;cursor:pointer;box-shadow:0 5px 0 #3f2aa3;text-decoration:none;transition:transform .08s,box-shadow .08s;}
+.back-btn:active{transform:translateY(4px);box-shadow:0 1px 0 #3f2aa3;}
+.title{font-size:30px;font-weight:800;color:#fff;text-shadow:0 3px 0 #5b3fd6,0 4px 6px rgba(0,0,0,.2);margin-left:4px;}
+.headrow{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+.pill{font-size:14px;font-weight:800;color:#3f2aa3;background:#fff;padding:6px 13px;border-radius:999px;box-shadow:0 2px 0 rgba(0,0,0,.12);}
+.pill.time{color:#0d8576;}
+.pill.time.low{color:#fff;background:#e24b4a;animation:tblink .6s steps(2) infinite;}
+@keyframes tblink{50%{opacity:.55}}
+.btn{font-family:inherit;font-size:14px;font-weight:800;color:#1a1440;background:#fff;border:none;border-radius:999px;padding:9px 14px;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.14);transition:transform .08s,box-shadow .08s;}
+.btn:active{transform:translateY(3px);box-shadow:0 0 0 rgba(0,0,0,.14);}
+.ic{width:1.1em;height:1.1em;vertical-align:-.18em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
+.card{background:rgba(255,255,255,.9);border-radius:var(--br-xl);padding:18px 16px 20px;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.14);position:relative;overflow:hidden;}
+.cipher{font-size:15px;font-weight:800;color:#4b2f9e;background:#efe9ff;border-radius:999px;padding:8px 14px;display:inline-block;margin-bottom:6px;}
+.boardwrap{position:relative;margin:14px 0 6px;}
+.board{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;}
+.col{display:flex;flex-direction:column;gap:6px;align-items:center;}
+.num{width:46px;height:44px;border-radius:12px;background:#4b2f9e;color:#fff;font-size:22px;font-weight:800;display:flex;align-items:center;justify-content:center;}
+.slot{width:46px;height:50px;border-radius:12px;border:3px dashed #b7a9e6;background:#fff;font-size:28px;font-weight:800;display:flex;align-items:center;justify-content:center;text-transform:uppercase;color:#1a1440;transition:transform .08s;}
+.slot.filled{border-style:solid;border-color:#7b6cff;}
+.slot.active{border-color:var(--acc);box-shadow:0 0 0 3px rgba(0,194,168,.3);}
+.slot.good{background:#34d399;color:#fff;border-color:#1f9e72;border-style:solid;}
+.slot.bad{background:#ffd9d9;border-color:#e24b4a;animation:shake .35s;}
+.slot.reveal{background:#fff3cd;border-color:#f0b429;border-style:solid;}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+#cb-input{position:absolute;inset:0;width:100%;opacity:0;border:0;background:transparent;font-size:16px;cursor:text;}
+.ctrls{display:flex;justify-content:center;gap:10px;margin-top:8px;flex-wrap:wrap;}
+.keypanel{margin-top:12px;display:none;grid-template-columns:repeat(auto-fit,minmax(52px,1fr));gap:6px;background:#f3efff;border-radius:14px;padding:10px;}
+.keypanel.show{display:grid;}
+.kc{font-size:13px;font-weight:800;color:#4b2f9e;background:#fff;border-radius:8px;padding:5px 2px;}
+.kc b{color:#00997f;}
+.floatp{position:absolute;left:50%;top:40%;transform:translateX(-50%);font-size:30px;font-weight:800;pointer-events:none;animation:floatup .9s ease-out forwards;text-shadow:0 2px 6px rgba(0,0,0,.2);z-index:6;}
+@keyframes floatup{0%{opacity:0;transform:translate(-50%,12px) scale(.7)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-50px) scale(1.12)}}
+.confetti{position:absolute;top:-40px;animation:fall linear forwards;pointer-events:none;font-size:26px;}
+@keyframes fall{to{transform:translateY(560px) rotate(540deg);opacity:.9;}}
+.overlay{position:absolute;inset:0;background:rgba(25,15,60,.65);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;flex-direction:column;z-index:7;border-radius:var(--br-xl);}
+.panel{background:#fff;border-radius:var(--br-xl);padding:26px 30px;text-align:center;max-width:340px;box-shadow:0 10px 0 rgba(0,0,0,.14);animation:pop .4s ease;}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.bigbtn{background:#00c2a8;color:#fff;font-size:20px;font-weight:800;padding:14px 30px;border:none;border-radius:999px;cursor:pointer;box-shadow:0 5px 0 #009079;margin-top:8px;}
+.bigbtn:active{transform:translateY(4px);box-shadow:0 1px 0 #009079;}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+@media (max-width:430px){.title{font-size:25px;}.num{width:40px;height:40px;font-size:19px;}.slot{width:40px;height:44px;font-size:24px;}}
+</style>
+</head>
+<body>
+<div id="wrap">
+<h1 class="sr-only">Codebreaker cipher game</h1>
+<div class="topbar">
+  <a class="back-btn" href="index.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6l6 6"/></svg> Back</a>
+  <span class="title">🔐 Codebreaker</span>
+</div>
+
+<div class="headrow">
+  <span class="pill" id="cb-level">Level 1</span>
+  <span class="pill" id="cb-word">Word 1/5</span>
+  <span class="pill time" id="cb-time">⏱️ 90</span>
+  <span class="pill" id="cb-score">⭐ 0</span>
+  <button class="btn" id="cb-sound" aria-label="Toggle sound"></button>
+</div>
+
+<div class="card">
+  <div class="cipher" id="cb-cipher"></div>
+  <div class="boardwrap">
+    <div class="board" id="cb-board"></div>
+    <input id="cb-input" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" aria-label="Type the secret word">
+  </div>
+  <div class="ctrls">
+    <button class="btn" id="cb-key"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 21 2m-4 4 2 2m-5 1 2 2"/></svg> Peek key</button>
+    <button class="btn" id="cb-check" style="background:#00c2a8;color:#fff;box-shadow:0 3px 0 #009079;">Crack it! 🔓</button>
+  </div>
+  <div class="keypanel" id="cb-keypanel"></div>
+
+  <div class="overlay" id="cb-overlay" style="display:none;">
+    <div class="panel">
+      <div id="cb-stars" style="font-size:42px;line-height:1;margin-bottom:4px;"></div>
+      <div id="cb-otitle" style="font-size:24px;font-weight:800;color:#4b2f9e;"></div>
+      <div id="cb-osub" style="font-size:16px;color:#5a5080;font-weight:800;margin:8px 0 14px;"></div>
+      <button class="bigbtn" id="cb-next"></button>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+(function(){
+  let muted=false,_ac;
+  function AC(){if(!_ac){try{_ac=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(_ac&&_ac.state==='suspended')_ac.resume();return _ac;}
+  function tone(f,t0,dur,type,vol){const ac=AC();if(!ac||muted)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;const t=ac.currentTime+t0;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||0.2,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+0.03);}
+  const sType=()=>tone(760,0,0.05,'square',0.06);
+  const sBad=()=>tone(200,0,0.16,'sawtooth',0.13);
+  const sTick=()=>tone(440,0,0.05,'sine',0.12);
+  const sWin=()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*0.11,0.3,'triangle',0.22));
+  function comboTone(){const f=560+Math.min(combo,9)*55;tone(f,0,0.1,'sine',0.2);tone(f*1.5,0.07,0.12,'sine',0.16);}
+
+  const POOLS=[
+    'CAT DOG SUN HAT BOX BUG CUP FOX PIG OWL BEE JAM KEY NET RUN TOY'.split(' '),
+    'FISH STAR MOON CAKE BALL TREE FROG DUCK LION BIRD SHIP KITE NEST'.split(' '),
+    'APPLE TIGER HOUSE TRAIN ROBOT CANDY SNAKE PLANT CLOUD MUSIC ZEBRA PANDA'.split(' '),
+    'ROCKET DRAGON PLANET GARDEN PENCIL MONKEY ORANGE PURPLE JUNGLE CASTLE WIZARD'.split(' ')
+  ];
+  const TWISTS=[
+    'Straight code: A=1  B=2  C=3 …',
+    'Backwards! A=26, B=25 … Z=1',
+    'Shifted code! Peek the key 🔑',
+    'Secret scramble! Use the key 🔑'
+  ];
+  const PRAISE=['Cracked it!','Nice!','Genius!','Spy skills!','Awesome!','Brilliant!','Wow!','Unstoppable!'];
+
+  const TIME=90,WORDS_PER=5,MAX_LEVEL=16;
+  const $=id=>document.getElementById(id);
+  const board=$('cb-board'),input=$('cb-input'),keypanel=$('cb-keypanel');
+  let level=1,wordIdx=0,solved=0,score=0,best=0,combo=0,word='',codes=[],mapping=[],inv={},running=false,answered=false,timeLeft=TIME,timer=0;
+  try{best=parseInt(localStorage.getItem('cbBest')||'0',10)||0;}catch(e){}
+  function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+  function floatPraise(txt,col){const d=document.createElement('div');d.className='floatp';d.textContent=txt;d.style.color=col||'#00997f';document.querySelector('.card').appendChild(d);setTimeout(()=>d.remove(),900);}
+  function confetti(n){const e=['⭐','🎉','🔓','✨','🕵️'];for(let k=0;k<(n||22);k++){const d=document.createElement('div');d.className='confetti';d.textContent=e[Math.floor(Math.random()*e.length)];d.style.left=Math.round(Math.random()*100)+'%';d.style.fontSize=(18+Math.random()*16)+'px';d.style.animationDuration=(1.5+Math.random()*1.3).toFixed(2)+'s';d.style.animationDelay=(Math.random()*0.4).toFixed(2)+'s';document.querySelector('.card').appendChild(d);setTimeout(()=>d.remove(),3200);}}
+
+  function buildMapping(tier){
+    const code=new Array(26);
+    if(tier===0){for(let i=0;i<26;i++)code[i]=i+1;}
+    else if(tier===1){for(let i=0;i<26;i++)code[i]=26-i;}
+    else if(tier===2){const s=1+Math.floor(Math.random()*25);for(let i=0;i<26;i++)code[i]=((i+s)%26)+1;}
+    else{const p=shuffle(Array.from({length:26},(_,i)=>i+1));for(let i=0;i<26;i++)code[i]=p[i];}
+    inv={};for(let i=0;i<26;i++)inv[code[i]]=String.fromCharCode(65+i);
+    return code;
+  }
+  function buildKeyPanel(){
+    let html='';for(let n=1;n<=26;n++)html+=`<div class="kc">${n}<b>=${inv[n]}</b></div>`;
+    keypanel.innerHTML=html;
+  }
+  function tier(){return Math.min(3,Math.floor((level-1)/4));}
+
+  function focusInput(){if(running){try{input.focus({preventScroll:true});}catch(e){try{input.focus();}catch(_){}}}}
+
+  function beginLevel(){
+    const t=tier();mapping=buildMapping(t);buildKeyPanel();
+    beginLevel._words=shuffle(POOLS[t].slice()).slice(0,WORDS_PER);
+    wordIdx=0;solved=0;keypanel.classList.remove('show');
+    $('cb-overlay').style.display='none';running=true;
+    $('cb-cipher').textContent=TWISTS[t];
+    showWord();
+  }
+  function showWord(){
+    answered=false;word=beginLevel._words[wordIdx];
+    codes=[...word].map(ch=>mapping[ch.charCodeAt(0)-65]);
+    board.innerHTML=codes.map((n,i)=>`<div class="col"><div class="num">${n}</div><div class="slot" data-i="${i}"></div></div>`).join('');
+    input.value='';input.maxLength=word.length;
+    $('cb-level').textContent='Level '+level;
+    $('cb-word').textContent='Word '+(wordIdx+1)+'/'+WORDS_PER;
+    $('cb-score').textContent='⭐ '+score;
+    timeLeft=TIME;updTime();
+    renderLetters('');
+    clearInterval(timer);timer=setInterval(tick,1000);
+    focusInput();
+  }
+  function updTime(){const p=$('cb-time');p.textContent='⏱️ '+timeLeft;p.classList.toggle('low',timeLeft<=15);}
+  function tick(){if(!running)return;timeLeft--;updTime();if(timeLeft<=5&&timeLeft>0)sTick();if(timeLeft<=0)timeUp();}
+
+  function renderLetters(v){
+    const slots=board.querySelectorAll('.slot');
+    slots.forEach((s,i)=>{s.classList.remove('good','bad','reveal','active','filled');s.textContent=v[i]||'';if(v[i])s.classList.add('filled');if(i===v.length&&i<word.length)s.classList.add('active');});
+  }
+  input.addEventListener('input',()=>{
+    if(!running||answered){input.value='';return;}
+    let v=input.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,word.length);
+    input.value=v;renderLetters(v);sType();
+    if(v.length===word.length)check();
+  });
+  input.addEventListener('blur',()=>{if(running)setTimeout(focusInput,0);});
+  $('cb-board').parentElement.addEventListener('pointerdown',()=>focusInput());
+
+  function check(){
+    if(answered)return;const v=input.value.toUpperCase();
+    if(v===word){solve();}
+    else if(v.length===word.length){
+      sBad();const slots=board.querySelectorAll('.slot');slots.forEach(s=>s.classList.add('bad'));
+      setTimeout(()=>slots.forEach(s=>s.classList.remove('bad')),360);
+    }
+  }
+  function solve(){
+    answered=true;running=false;clearInterval(timer);
+    board.querySelectorAll('.slot').forEach(s=>{s.classList.remove('active','bad');s.classList.add('good');});
+    const pts=50+timeLeft*3;score+=pts;combo++;
+    if(score>best){best=score;try{localStorage.setItem('cbBest',String(best));}catch(e){}}
+    $('cb-score').textContent='⭐ '+score;comboTone();
+    floatPraise((combo>=2?('🔥'+combo+' '):'')+'+'+pts);
+    if(combo>0&&combo%3===0)confetti(14);
+    solved++;
+    setTimeout(()=>{running=true;wordIdx++;if(wordIdx>=WORDS_PER)endLevel();else showWord();},900);
+  }
+  function timeUp(){
+    answered=true;running=false;clearInterval(timer);combo=0;sBad();
+    const slots=board.querySelectorAll('.slot');
+    slots.forEach((s,i)=>{s.classList.remove('active');s.classList.add('reveal');s.textContent=word[i];});
+    floatPraise('Time! It was '+word,'#e24b4a');
+    setTimeout(()=>{running=true;wordIdx++;if(wordIdx>=WORDS_PER)endLevel();else showWord();},1700);
+  }
+  function endLevel(){
+    running=false;clearInterval(timer);sWin();
+    const stars=solved>=5?'⭐⭐⭐':solved>=3?'⭐⭐':solved>=1?'⭐':'🙂';
+    $('cb-stars').textContent=stars;
+    if(level<MAX_LEVEL){
+      $('cb-otitle').textContent='Level '+level+' cracked! 🎉';
+      $('cb-osub').innerHTML=`Solved ${solved}/${WORDS_PER}. Score ${score}.<br>Next code gets trickier!`;
+      $('cb-next').textContent='Next level ▶';
+      nextAction=()=>{level++;beginLevel();};
+    }else{
+      $('cb-otitle').textContent='Master Codebreaker! 🏆';
+      $('cb-osub').innerHTML=`Final score: ${score}<br>🏆 Best: ${best}`;
+      $('cb-next').textContent='Play again 🔐';
+      nextAction=()=>{level=1;score=0;combo=0;beginLevel();};
+    }
+    $('cb-overlay').style.display='flex';confetti(28);
+  }
+  let nextAction=null;
+
+  $('cb-key').addEventListener('click',()=>{keypanel.classList.toggle('show');focusInput();});
+  $('cb-check').addEventListener('click',()=>{AC();check();focusInput();});
+  $('cb-next').addEventListener('click',()=>{AC();if(nextAction)nextAction();});
+  function updSound(){$('cb-sound').textContent=muted?'🔇':'🔊';}
+  $('cb-sound').addEventListener('click',()=>{muted=!muted;updSound();if(!muted){AC();comboTone();}});
+  updSound();
+  level=1;score=0;combo=0;beginLevel();
+})();
+</script>
+</body>
+</html>
