@@ -13,6 +13,7 @@ A tiny arcade of colorful games for little kids. No ads, no tracking, no depende
 - **🦈 Typing Shark** (💻 keyboard) — words swim down; type each one before it reaches the bottom. 3 lives, levels and speed that ramp up, word lengths that grow. Keyboard-typing practice. Best on a computer.
 - **🔨 Whack-a-Mole** (🖱️ mouse) — a 30-second reflex round: click the moles, dodge the bombs. Tracks score, accuracy %, and best score (saved on the device). Mouse/trackpad practice. Best on a computer.
 - **🔐 Codebreaker** (ages ~7+) — numbers hide a secret word (1=A, 2=B…); crack it before the 90-second timer runs out. Faster = more points. **5 words per level, up to 16 levels**, and the cipher twists as you climb: straight code → **backwards** → **shifted (Caesar)** → **fully scrambled**. A peek-able 🔑 key helps, and best score is saved.
+- **🍕 Pizzeria** (ages ~4+) — a multi-stage pizza maker: **make the dough** (add flour/water/yeast on the tabletop, then knead), **build it** (pick a sauce, sprinkle cheese, and **drag & drop** savory + sweet toppings from a drawer), then **bake it** in the oven and hit "Take it out!" at the right moment — your timing decides undercooked / perfect / overcooked. Drag works with mouse or touch.
 
 Every quiz game has a **dopamine layer**: floating praise ("🔥3 Awesome!"), combo sounds that rise in pitch as you build a streak, and confetti bursts at milestones.
 

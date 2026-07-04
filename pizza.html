@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#e8552d">
+<title>Pizzeria</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text x='50' y='78' font-size='72' text-anchor='middle'>🍕</text></svg>">
+<style>
+:root{--tx:#4a2c18;--fs:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--br-xl:22px;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;}
+html,body{margin:0;padding:0;}
+body{font-family:var(--fs);color:var(--tx);min-height:100vh;
+  background:linear-gradient(160deg,#ffe0a3 0%,#ff9b54 50%,#e8552d 100%) fixed;
+  display:flex;justify-content:center;
+  padding:max(14px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom));}
+#wrap{width:100%;max-width:600px;}
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;}
+.back-btn{display:inline-flex;align-items:center;gap:8px;font-family:inherit;font-size:18px;font-weight:800;color:#fff;background:#c0392b;border:none;border-radius:999px;padding:12px 20px;cursor:pointer;box-shadow:0 5px 0 #96271b;text-decoration:none;transition:transform .08s,box-shadow .08s;}
+.back-btn:active{transform:translateY(4px);box-shadow:0 1px 0 #96271b;}
+.title{font-size:28px;font-weight:800;color:#fff;text-shadow:0 3px 0 #c0392b,0 4px 6px rgba(0,0,0,.2);margin-left:2px;}
+.steps{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+.step{font-size:12px;font-weight:800;color:#a05a30;background:rgba(255,255,255,.6);padding:5px 11px;border-radius:999px;}
+.step.on{color:#fff;background:#c0392b;box-shadow:0 2px 0 #96271b;}
+.stage{display:none;}
+.stage.on{display:block;animation:fadein .3s ease;}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{background:rgba(255,255,255,.9);border-radius:var(--br-xl);padding:16px;box-shadow:0 8px 0 rgba(0,0,0,.12);position:relative;overflow:hidden;}
+.hint{text-align:center;font-size:16px;font-weight:800;color:#8a4a20;margin:2px 0 12px;}
+.bigbtn{display:block;width:100%;background:#2aa84a;color:#fff;font-size:20px;font-weight:800;padding:15px;border:none;border-radius:16px;cursor:pointer;box-shadow:0 5px 0 #1c8035;margin-top:14px;transition:transform .08s,box-shadow .08s;}
+.bigbtn:active{transform:translateY(4px);box-shadow:0 1px 0 #1c8035;}
+.bigbtn:disabled{background:#cbb8a8;box-shadow:0 5px 0 #a89685;opacity:.7;}
+.igrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:10px;}
+.ing{background:#fff;border:none;border-radius:16px;padding:12px 6px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.12);transition:transform .08s,box-shadow .08s;text-align:center;font-family:inherit;}
+.ing:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.12);}
+.ing .em{font-size:34px;display:block;line-height:1.1;}
+.ing .nm{font-size:12px;font-weight:800;color:#6a4a30;margin-top:2px;}
+.ing.done{background:#eafce9;box-shadow:0 4px 0 #b7e6b0;}
+.ing.done .nm::after{content:' ✓';color:#2aa84a;}
+.bowl{text-align:center;margin:6px 0 4px;}
+.bowl .b{font-size:76px;line-height:1;display:inline-block;transition:transform .15s;}
+.bowl.plop .b{animation:plopA .3s ease;}
+@keyframes plopA{50%{transform:scale(1.12) rotate(-4deg)}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:24px;margin-top:6px;}
+.chip{font-size:12px;font-weight:800;background:#fff3e0;color:#a05a30;padding:3px 9px;border-radius:999px;}
+.doughball{text-align:center;padding:6px 0;}
+.doughball .d{font-size:96px;line-height:1;display:inline-block;cursor:pointer;transition:transform .1s;}
+.doughball.k .d{animation:squish .18s ease;}
+@keyframes squish{50%{transform:scale(1.15,.82)}}
+.pbar{height:16px;background:rgba(0,0,0,.12);border-radius:999px;overflow:hidden;margin:10px 0;}
+.pbar>i{display:block;height:100%;width:0;background:#2aa84a;border-radius:999px;transition:width .2s;}
+.pizzaslot{display:flex;justify-content:center;align-items:center;padding:6px 0;}
+.pizza{position:relative;width:290px;height:290px;max-width:82vw;max-height:82vw;border-radius:50%;touch-action:none;}
+.layer{position:absolute;inset:0;border-radius:50%;pointer-events:none;}
+.crust{background:radial-gradient(circle at 50% 45%,#f6cf7d 0 60%,#e8a44b 61% 82%,#c9832f 83% 100%);box-shadow:0 6px 0 rgba(0,0,0,.14),inset 0 0 0 3px #b9772a;}
+.sauce{inset:9%;background:#d23b28;transform:scale(0);transition:transform .35s cubic-bezier(.34,1.5,.5,1);}
+.sauce.bbq{background:#7a4326;}.sauce.white{background:#f2e6cf;}
+.sauce.on{transform:scale(1);}
+.cheese{inset:11%;opacity:0;transition:opacity .4s;background:radial-gradient(circle at 40% 40%,#ffe08a,#f7c948);mix-blend-mode:multiply;}
+.cheese.on{opacity:.82;}
+.bakeover{inset:0;background:radial-gradient(circle at 50% 50%,rgba(90,40,10,.9),rgba(60,25,5,.95));opacity:0;}
+.ptop{position:absolute;inset:0;border-radius:50%;overflow:hidden;pointer-events:none;}
+.top{position:absolute;transform:translate(-50%,-50%);font-size:26px;line-height:1;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25));animation:drop .3s cubic-bezier(.34,1.6,.5,1);}
+@keyframes drop{0%{transform:translate(-50%,-50%) scale(1.8);opacity:.4}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.drawer{margin-top:12px;background:#5a3720;border-radius:18px;padding:10px;box-shadow:inset 0 3px 8px rgba(0,0,0,.3);}
+.tabs{display:flex;gap:8px;justify-content:center;margin-bottom:8px;}
+.tab{font-size:14px;font-weight:800;color:#f2d2b0;background:#7a4b2a;border:none;border-radius:999px;padding:7px 16px;cursor:pointer;}
+.tab.on{color:#5a3720;background:#ffd23f;}
+.tray{display:grid;grid-template-columns:repeat(auto-fit,minmax(52px,1fr));gap:8px;}
+.titem{background:#e9d7c3;border-radius:12px;padding:8px 4px;text-align:center;cursor:grab;touch-action:none;box-shadow:0 3px 0 rgba(0,0,0,.2);font-size:26px;line-height:1.1;}
+.titem:active{cursor:grabbing;}
+.titem .lbl{display:block;font-size:10px;font-weight:800;color:#7a4b2a;margin-top:1px;}
+.sauce-pick{display:flex;gap:10px;justify-content:center;margin-bottom:8px;}
+.sbtn{font-size:13px;font-weight:800;border:none;border-radius:14px;padding:10px 12px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.18);color:#fff;}
+.sbtn.tomato{background:#d23b28;}.sbtn.bbq{background:#7a4326;}.sbtn.white{background:#c9b48a;color:#5a4a2a;}
+.sbtn.sel{outline:4px solid #ffd23f;}
+.tool{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px;}
+.tbtn{font-size:14px;font-weight:800;background:#fff;border:none;border-radius:14px;padding:10px 14px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.14);color:#8a4a20;}
+.tbtn.on{background:#ffd23f;}
+.oven{background:#2b2b2b;border-radius:20px;padding:16px;box-shadow:inset 0 0 30px rgba(0,0,0,.7);position:relative;}
+.oven .glow{position:absolute;inset:0;border-radius:20px;background:radial-gradient(circle at 50% 60%,rgba(255,120,20,.5),transparent 70%);animation:flick 1.2s ease-in-out infinite;pointer-events:none;}
+@keyframes flick{50%{opacity:.6}}
+.donebar{height:24px;border-radius:999px;margin:14px 0 6px;position:relative;overflow:hidden;
+  background:linear-gradient(90deg,#f6d68a 0 25%,#5bd06a 25% 55%,#b9772a 55% 80%,#3a2010 80% 100%);}
+.donebar .mk{position:absolute;top:-4px;width:6px;height:32px;background:#fff;border-radius:3px;box-shadow:0 0 6px rgba(0,0,0,.6);left:0;transition:left .2s linear;}
+.donelabel{text-align:center;font-size:13px;font-weight:800;color:#fff;}
+.result-verdict{text-align:center;font-size:26px;font-weight:800;margin:8px 0 2px;}
+.confetti{position:absolute;top:-40px;animation:fall linear forwards;pointer-events:none;font-size:26px;}
+@keyframes fall{to{transform:translateY(620px) rotate(540deg);opacity:.9;}}
+#drag-clone{position:fixed;z-index:99;font-size:30px;pointer-events:none;transform:translate(-50%,-50%);filter:drop-shadow(0 3px 3px rgba(0,0,0,.3));}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+@media (max-width:430px){.title{font-size:24px;}}
+</style>
+</head>
+<body>
+<div id="wrap">
+<h1 class="sr-only">Pizzeria — make your own pizza</h1>
+<div class="topbar">
+  <a class="back-btn" href="index.html"><svg width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6l6 6"/></svg> Back</a>
+  <span class="title">🍕 Pizzeria</span>
+  <button class="back-btn" id="pz-sound" aria-label="Toggle sound" style="margin-left:auto;background:#e8843a;box-shadow:0 5px 0 #b9642a;padding:12px 16px;"></button>
+</div>
+<div class="steps">
+  <span class="step" data-s="1">1 · Dough</span>
+  <span class="step" data-s="2">2 · Toppings</span>
+  <span class="step" data-s="3">3 · Bake</span>
+  <span class="step" data-s="4">4 · Enjoy</span>
+</div>
+
+<!-- STAGE 1: DOUGH -->
+<div class="stage" id="stage-dough">
+  <div class="card">
+    <p class="hint" id="dough-hint">Tap the ingredients to add them to the bowl! 🥣</p>
+    <div class="bowl" id="bowl"><span class="b">🥣</span></div>
+    <div class="chips" id="dough-chips"></div>
+    <div class="igrid" id="ing-grid" style="margin-top:12px;"></div>
+    <div id="knead-zone" style="display:none;">
+      <div class="doughball" id="doughball"><span class="d">🫓</span></div>
+      <p class="hint" id="knead-hint">Tap the dough to knead it! 👐</p>
+      <div class="pbar"><i id="knead-bar"></i></div>
+    </div>
+    <button class="bigbtn" id="dough-next" disabled>Add flour, water &amp; yeast first</button>
+  </div>
+</div>
+
+<!-- STAGE 2: BUILD -->
+<div class="stage" id="stage-build">
+  <div class="card">
+    <p class="hint" id="build-hint">1) Pick a sauce &amp; spread it!</p>
+    <div class="pizzaslot" id="slot-build"></div>
+    <div class="sauce-pick">
+      <button class="sbtn tomato" data-sauce="tomato">🍅 Tomato</button>
+      <button class="sbtn bbq" data-sauce="bbq">🍖 BBQ</button>
+      <button class="sbtn white" data-sauce="white">🧄 Creamy</button>
+    </div>
+    <div class="tool">
+      <button class="tbtn" id="cheese-btn">🧀 Sprinkle cheese</button>
+    </div>
+    <div class="drawer">
+      <div class="tabs">
+        <button class="tab on" data-cat="savory">🧅 Savory</button>
+        <button class="tab" data-cat="sweet">🍓 Sweet</button>
+      </div>
+      <div class="tray" id="tray"></div>
+      <p style="text-align:center;font-size:11px;font-weight:800;color:#f2d2b0;margin:8px 0 0;">Drag toppings onto the pizza (or tap to sprinkle)</p>
+    </div>
+    <button class="bigbtn" id="build-next" disabled>Spread some sauce first</button>
+  </div>
+</div>
+
+<!-- STAGE 3: BAKE -->
+<div class="stage" id="stage-bake">
+  <div class="card">
+    <p class="hint">Into the oven! 🔥 Take it out when it looks just right.</p>
+    <div class="oven"><div class="glow"></div><div class="pizzaslot" id="slot-bake"></div></div>
+    <div class="donebar"><div class="mk" id="done-mk"></div></div>
+    <p class="donelabel" style="color:#8a4a20;"><span style="color:#c9a24a;">◗ pale</span> · <span style="color:#2aa84a;">perfect</span> · <span style="color:#8a4a20;">dark</span> · <span style="color:#3a2010;">burnt</span></p>
+    <button class="bigbtn" id="bake-out" style="background:#e8843a;box-shadow:0 5px 0 #b9642a;">🧤 Take it out!</button>
+  </div>
+</div>
+
+<!-- STAGE 4: RESULT -->
+<div class="stage" id="stage-result">
+  <div class="card">
+    <div class="pizzaslot" id="slot-result"></div>
+    <div id="res-stars" style="text-align:center;font-size:40px;line-height:1;"></div>
+    <div class="result-verdict" id="res-verdict"></div>
+    <p class="hint" id="res-sub" style="margin-top:2px;"></p>
+    <button class="bigbtn" id="res-again">Make another pizza! 🍕</button>
+  </div>
+</div>
+</div>
+
+<script>
+(function(){
+  let muted=false,_ac;
+  function AC(){if(!_ac){try{_ac=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(_ac&&_ac.state==='suspended')_ac.resume();return _ac;}
+  function tone(f,t0,dur,type,vol){const ac=AC();if(!ac||muted)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;const t=ac.currentTime+t0;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||0.2,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+0.03);}
+  function noise(dur,vol){const ac=AC();if(!ac||muted)return;const n=ac.createBufferSource();const buf=ac.createBuffer(1,ac.sampleRate*dur,ac.sampleRate);const d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);n.buffer=buf;const g=ac.createGain();g.gain.value=vol||0.12;n.connect(g).connect(ac.destination);n.start();}
+  const sPour=()=>noise(0.25,0.12);
+  const sKnead=()=>tone(180,0,0.12,'sine',0.22);
+  const sPlop=()=>{tone(420,0,0.09,'sine',0.2);tone(300,0.05,0.1,'sine',0.16);};
+  const sSprinkle=()=>noise(0.15,0.08);
+  const sDing=()=>{tone(880,0,0.3,'sine',0.25);tone(1320,0.12,0.35,'sine',0.2);};
+  const sYay=()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*0.11,0.3,'triangle',0.22));
+  const sBad=()=>tone(200,0,0.2,'sawtooth',0.14);
+  let ovenOsc=null,ovenGain=null;
+  function ovenHum(on){const ac=AC();if(!ac)return;if(on&&!ovenOsc){ovenOsc=ac.createOscillator();ovenGain=ac.createGain();ovenOsc.type='sawtooth';ovenOsc.frequency.value=60;ovenGain.gain.value=muted?0:0.05;ovenOsc.connect(ovenGain).connect(ac.destination);ovenOsc.start();}else if(!on&&ovenOsc){try{ovenOsc.stop();}catch(e){}ovenOsc=null;}}
+
+  const $=id=>document.getElementById(id);
+  const stepEls=document.querySelectorAll('.step');
+  function showStage(n){
+    ['dough','build','bake','result'].forEach((s,i)=>$('stage-'+s).classList.toggle('on',i===n-1));
+    stepEls.forEach(e=>e.classList.toggle('on',+e.dataset.s===n));
+  }
+
+  // ---- Pizza element (persists across stages) ----
+  const pizza=document.createElement('div');pizza.className='pizza';
+  pizza.innerHTML=`<div class="layer crust"></div><div class="layer sauce" id="lsauce"></div><div class="layer cheese" id="lcheese"></div><div class="ptop" id="lptop"></div><div class="layer bakeover" id="lbake"></div>`;
+
+  // ---- Confetti ----
+  function confetti(host,n){const e=['🍕','⭐','🎉','✨','🧀'];for(let k=0;k<(n||22);k++){const d=document.createElement('div');d.className='confetti';d.textContent=e[Math.floor(Math.random()*e.length)];d.style.left=Math.round(Math.random()*100)+'%';d.style.fontSize=(18+Math.random()*16)+'px';d.style.animationDuration=(1.6+Math.random()*1.3).toFixed(2)+'s';d.style.animationDelay=(Math.random()*0.4).toFixed(2)+'s';host.appendChild(d);setTimeout(()=>d.remove(),3200);}}
+
+  // ================= STAGE 1: DOUGH =================
+  const INGS=[{n:'Flour',e:'🌾',req:1},{n:'Water',e:'💧',req:1},{n:'Yeast',e:'🫧',req:1},{n:'Salt',e:'🧂'},{n:'Sugar',e:'🍬'},{n:'Oil',e:'🫙'},{n:'Egg',e:'🥚'},{n:'Herbs',e:'🌿'}];
+  const added=new Set();let kneads=0;const NEED_KNEAD=6;
+  function initDough(){
+    added.clear();kneads=0;$('knead-zone').style.display='none';$('knead-bar').style.width='0';
+    $('dough-chips').innerHTML='';$('bowl').querySelector('.b').textContent='🥣';
+    const g=$('ing-grid');g.innerHTML=INGS.map((x,i)=>`<button class="ing" data-i="${i}"><span class="em">${x.e}</span><span class="nm">${x.n}</span></button>`).join('');
+    Array.from(g.querySelectorAll('.ing')).forEach(b=>b.addEventListener('click',()=>addIng(+b.dataset.i,b)));
+    const nb=$('dough-next');nb.disabled=true;nb.textContent='Add flour, water & yeast first';nb.classList.remove('ready');
+  }
+  function addIng(i,btn){
+    AC();const x=INGS[i];added.add(x.n);btn.classList.add('done');
+    sPour();const bowl=$('bowl');bowl.classList.add('plop');setTimeout(()=>bowl.classList.remove('plop'),300);
+    const chips=$('dough-chips');if(!chips.querySelector(`[data-c="${x.n}"]`)){const c=document.createElement('span');c.className='chip';c.dataset.c=x.n;c.textContent=x.e+' '+x.n;chips.appendChild(c);}
+    const haveReq=INGS.filter(z=>z.req).every(z=>added.has(z.n));
+    if(haveReq){$('knead-zone').style.display='block';$('dough-hint').textContent='Great! Add extras if you like, then knead. 👐';}
+  }
+  $('doughball').addEventListener('click',()=>{
+    if(kneads>=NEED_KNEAD)return;AC();kneads++;sKnead();
+    const db=$('doughball');db.classList.add('k');setTimeout(()=>db.classList.remove('k'),180);
+    $('knead-bar').style.width=Math.round(kneads/NEED_KNEAD*100)+'%';
+    if(kneads>=NEED_KNEAD){db.querySelector('.d').textContent='⭕';$('knead-hint').textContent='Dough is ready! 🎉';const nb=$('dough-next');nb.disabled=false;nb.textContent='Roll it out! 🥖';nb.style.background='#2aa84a';sYay();}
+  });
+  $('dough-next').addEventListener('click',()=>{if($('dough-next').disabled)return;AC();goBuild();});
+
+  // ================= STAGE 2: BUILD =================
+  const SAVORY=[{e:'🍄',l:'Mushroom'},{e:'🫑',l:'Pepper'},{e:'🫒',l:'Olive'},{e:'🧅',l:'Onion'},{e:'🌽',l:'Corn'},{e:'🥓',l:'Bacon'},{e:'🍖',l:'Ham'},{e:'🌿',l:'Basil'},{svg:'pep',l:'Pepperoni'}];
+  const SWEET=[{e:'🍓',l:'Berry'},{e:'🍌',l:'Banana'},{e:'🍍',l:'Pineapple'},{e:'🍒',l:'Cherry'},{svg:'choc',l:'Choc'},{svg:'marsh',l:'Mallow'}];
+  function topSVG(k){
+    if(k==='pep')return `<svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="12" fill="#c73a2b"/><circle cx="9" cy="9" r="2" fill="#9c2a1e"/><circle cx="17" cy="11" r="1.8" fill="#9c2a1e"/><circle cx="13" cy="17" r="2.2" fill="#9c2a1e"/><circle cx="18" cy="17" r="1.4" fill="#9c2a1e"/></svg>`;
+    if(k==='choc')return `<svg width="24" height="24" viewBox="0 0 24 24"><rect x="4" y="5" width="6" height="6" rx="1.5" fill="#5a3417" transform="rotate(12 7 8)"/><rect x="13" y="9" width="6" height="6" rx="1.5" fill="#4a2a12" transform="rotate(-10 16 12)"/><rect x="8" y="14" width="6" height="6" rx="1.5" fill="#5a3417" transform="rotate(20 11 17)"/></svg>`;
+    return `<svg width="24" height="24" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="11" rx="5" fill="#fff" stroke="#e7d8c2" stroke-width="1.5"/></svg>`;
+  }
+  function topHTML(t){return t.svg?topSVG(t.svg):`<span style="font-size:26px">${t.e}</span>`;}
+  let sauceType=null,hasCheese=false,topCount=0,cat='savory';
+  function initBuild(){
+    sauceType=null;hasCheese=false;topCount=0;cat='savory';
+    const ls=$('lsauce');ls.className='layer sauce';const lc=$('lcheese');lc.className='layer cheese';$('lptop').innerHTML='';
+    $('lbake').style.opacity='0';pizza.style.filter='';
+    document.querySelectorAll('.sbtn').forEach(b=>b.classList.remove('sel'));
+    $('cheese-btn').classList.remove('on');
+    $('build-hint').textContent='1) Pick a sauce & spread it!';
+    const nb=$('build-next');nb.disabled=true;nb.textContent='Spread some sauce first';nb.style.background='';
+    $('slot-build').appendChild(pizza);
+    renderTray();
+    document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.cat===cat));
+  }
+  function renderTray(){
+    const list=cat==='savory'?SAVORY:SWEET;
+    $('tray').innerHTML=list.map((t,i)=>`<div class="titem" data-i="${i}">${topHTML(t)}<span class="lbl">${t.l}</span></div>`).join('');
+    Array.from($('tray').querySelectorAll('.titem')).forEach(el=>attachDrag(el,()=>(cat==='savory'?SAVORY:SWEET)[+el.dataset.i]));
+  }
+  document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{cat=t.dataset.cat;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));renderTray();}));
+  document.querySelectorAll('.sbtn').forEach(b=>b.addEventListener('click',()=>{
+    AC();sauceType=b.dataset.sauce;sSprinkle();
+    const ls=$('lsauce');ls.className='layer sauce on'+(sauceType==='bbq'?' bbq':sauceType==='white'?' white':'');
+    document.querySelectorAll('.sbtn').forEach(x=>x.classList.toggle('sel',x===b));
+    $('build-hint').textContent='2) Add cheese & drag toppings, then bake!';
+    const nb=$('build-next');nb.disabled=false;nb.textContent='Bake it! 🔥';nb.style.background='#e8843a';nb.style.boxShadow='0 5px 0 #b9642a';
+  }));
+  $('cheese-btn').addEventListener('click',()=>{AC();hasCheese=!hasCheese;$('lcheese').classList.toggle('on',hasCheese);$('cheese-btn').classList.toggle('on',hasCheese);sSprinkle();});
+  $('build-next').addEventListener('click',()=>{if($('build-next').disabled)return;AC();goBake();});
+
+  // ---- Drag & drop ----
+  let clone=null,dragT=null,startX=0,startY=0,moved=false;
+  function attachDrag(el,getT){
+    el.addEventListener('pointerdown',e=>{
+      e.preventDefault();AC();dragT=getT();startX=e.clientX;startY=e.clientY;moved=false;
+      clone=document.createElement('div');clone.id='drag-clone';clone.innerHTML=topHTML(dragT);document.body.appendChild(clone);
+      moveClone(e.clientX,e.clientY);
+      window.addEventListener('pointermove',onMove);window.addEventListener('pointerup',onUp,{once:true});
+    });
+  }
+  function moveClone(x,y){if(clone){clone.style.left=x+'px';clone.style.top=y+'px';}}
+  function onMove(e){if(Math.abs(e.clientX-startX)>4||Math.abs(e.clientY-startY)>4)moved=true;moveClone(e.clientX,e.clientY);}
+  function onUp(e){
+    window.removeEventListener('pointermove',onMove);
+    if(clone){clone.remove();clone=null;}
+    const r=pizza.getBoundingClientRect();const cx=r.left+r.width/2,cy=r.top+r.height/2;
+    const dx=e.clientX-cx,dy=e.clientY-cy,dist=Math.hypot(dx,dy),rad=r.width/2;
+    if(dist<=rad*0.9){placeTop((e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100,dragT);}
+    else if(!moved){const a=Math.random()*6.28,rr=Math.random()*rad*0.82;placeTop((cx+Math.cos(a)*rr-r.left)/r.width*100,(cy+Math.sin(a)*rr-r.top)/r.height*100,dragT);}
+    dragT=null;
+  }
+  function placeTop(xp,yp,t){
+    if(topCount>=60)return;topCount++;
+    const s=document.createElement('span');s.className='top';s.style.left=xp+'%';s.style.top=yp+'%';s.style.transform=`translate(-50%,-50%) rotate(${Math.floor(Math.random()*360)}deg)`;
+    s.innerHTML=topHTML(t);$('lptop').appendChild(s);sPlop();
+  }
+
+  // ================= STAGE 3: BAKE =================
+  const MAXBAKE=20;let bakeStart=0,bakeElapsed=0,bakeRAF=0,baking=false;
+  function goBuild(){showStage(2);initBuild();}
+  function goBake(){
+    showStage(3);$('slot-bake').appendChild(pizza);$('lbake').style.opacity='0';pizza.style.filter='';
+    bakeElapsed=0;baking=true;$('done-mk').style.left='0%';AC();ovenHum(true);
+    let last=performance.now();
+    function loop(now){
+      if(!baking)return;const dt=(now-last)/1000;last=now;bakeElapsed+=dt;
+      const p=Math.min(1,bakeElapsed/MAXBAKE);
+      $('done-mk').style.left=(p*100)+'%';
+      $('lbake').style.opacity=Math.max(0,Math.min(0.72,(bakeElapsed-3)/(MAXBAKE-3)*0.72));
+      pizza.style.filter=`brightness(${1-p*0.28}) saturate(${1+p*0.3})`;
+      if(bakeElapsed>=MAXBAKE){takeOut();return;}
+      bakeRAF=requestAnimationFrame(loop);
+    }
+    bakeRAF=requestAnimationFrame(loop);
+  }
+  $('bake-out').addEventListener('click',()=>{if(baking)takeOut();});
+  function takeOut(){
+    baking=false;cancelAnimationFrame(bakeRAF);ovenHum(false);
+    showResult(bakeElapsed);
+  }
+
+  // ================= STAGE 4: RESULT =================
+  function showResult(t){
+    showStage(4);$('slot-result').appendChild(pizza);
+    let verdict,sub,stars,pf=false;
+    if(t<5){verdict='Undercooked! 😅';sub='A bit doughy — pop it back a little longer next time.';stars='⭐⭐';}
+    else if(t<11){verdict='PERFECT! 🍕🎉';sub='Golden, cheesy, delicious. You are a pizza chef!';stars='⭐⭐⭐';pf=true;}
+    else if(t<16){verdict='A little crispy! 😋';sub='Nice and toasty — just past perfect.';stars='⭐⭐';}
+    else{verdict='Oops, burnt! 🔥';sub='Left it in too long — try taking it out sooner!';stars='⭐';}
+    $('res-verdict').textContent=verdict;$('res-sub').textContent=sub;$('res-stars').textContent=stars;
+    if(pf){sDing();sYay();confetti($('stage-result').querySelector('.card'),30);
+      try{const c=(parseInt(localStorage.getItem('pizzaPerfect')||'0',10)||0)+1;localStorage.setItem('pizzaPerfect',String(c));$('res-sub').textContent=sub+`  (Perfect pizzas: ${c})`;}catch(e){}
+    }else{sBad();}
+  }
+  $('res-again').addEventListener('click',()=>{AC();initDough();showStage(1);});
+
+  function updSound(){$('pz-sound').textContent=muted?'🔇':'🔊';if(ovenGain)ovenGain.gain.value=muted?0:0.05;}
+  $('pz-sound').addEventListener('click',()=>{muted=!muted;updSound();if(!muted){AC();sPlop();}});
+
+  updSound();initDough();showStage(1);
+})();
+</script>
+</body>
+</html>
