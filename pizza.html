@@ -56,8 +56,8 @@ body{font-family:var(--fs);color:var(--tx);min-height:100vh;
 .sauce{inset:9%;background:#d23b28;transform:scale(0);transition:transform .35s cubic-bezier(.34,1.5,.5,1);}
 .sauce.bbq{background:#7a4326;}.sauce.white{background:#f2e6cf;}
 .sauce.on{transform:scale(1);}
-.cheese{inset:11%;opacity:0;transition:opacity .4s;background:radial-gradient(circle at 40% 40%,#ffe08a,#f7c948);mix-blend-mode:multiply;}
-.cheese.on{opacity:.82;}
+.cheese{inset:11%;opacity:0;transition:opacity .4s;background:radial-gradient(ellipse at 28% 30%,#fff4bb 0 12%,transparent 13%) 0 0/61px 49px,radial-gradient(circle at 65% 68%,#e99c2b 0 7%,transparent 9%) 0 0/45px 56px,radial-gradient(circle at 40% 40%,#ffe08a,#f7c948);}
+.cheese.on{opacity:.96;}
 .bakeover{inset:0;background:radial-gradient(circle at 50% 50%,rgba(90,40,10,.9),rgba(60,25,5,.95));opacity:0;}
 .ptop{position:absolute;inset:0;border-radius:50%;overflow:hidden;pointer-events:none;}
 .top{position:absolute;transform:translate(-50%,-50%);font-size:26px;line-height:1;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25));animation:drop .3s cubic-bezier(.34,1.6,.5,1);}
@@ -90,6 +90,49 @@ body{font-family:var(--fs);color:var(--tx);min-height:100vh;
 #drag-clone{position:fixed;z-index:99;font-size:30px;pointer-events:none;transform:translate(-50%,-50%);filter:drop-shadow(0 3px 3px rgba(0,0,0,.3));}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
 @media (max-width:430px){.title{font-size:24px;}}
+
+#wrap{max-width:960px}
+.card{background:#fff8e8}
+#stage-result .card,#stage-bake .card{max-width:620px;margin:auto}
+.step{font-size:clamp(12px,1.7vw,17px);padding:8px 12px}
+.hint{font-size:clamp(17px,2.2vw,22px)}
+.igrid{grid-template-columns:repeat(4,1fr)}
+.ing,.sbtn,#cheese-btn,.titem{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+.ing{border:2px solid #edd3b0}
+.ing:nth-child(-n+3):not(.done){background:#fff3ab;border-color:#ffb539}
+.ing .em{font-size:42px}
+.ing .nm,.sbtn,.tbtn,.tab{font-size:16px}
+.sbtn,.tbtn,.tab{min-height:46px}
+.bowl{width:min(100%,290px);margin:8px auto;border-radius:44%;background:#ffedcb}
+.bowl svg{display:block;width:100%}
+.bowl,.pizza{outline-offset:3px}
+.aiming{outline:4px dashed #ef872c}
+.aiming.over{outline:6px solid #27ba69;background-color:#b6f7b9}
+#drag-clone{transform:translate(-50%,-95%) scale(1.6);font-size:32px}
+.tray{grid-template-columns:repeat(3,1fr)}
+.titem{border:0;background:#fff5db}
+.titem .lbl{font-size:13px}
+.top>span,.titem>span:first-child{font-size:34px!important}.top svg,.titem svg{width:34px;height:34px}
+#slot-build{border-radius:28px;background:repeating-linear-gradient(0deg,#eab578 0 48px,#dea468 48px 51px);padding:18px 0}
+#undo:disabled{opacity:.48}
+#knead-zone{background:#ffebc8;padding:12px;border-radius:24px}
+#doughball{cursor:pointer;touch-action:manipulation}
+#doughball .d{font-size:112px}
+@media(min-width:760px){
+ #stage-build .card{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px;align-items:center}
+ #build-hint,#build-next{grid-column:1/-1;margin:0}
+ #slot-build{grid-column:1;grid-row:2/5;align-self:stretch}
+ #slot-build .pizza{width:min(37vw,360px);height:min(37vw,360px)}
+ .drawer,.tool,.sauce-pick{margin:0}
+ .sbtn{padding:10px 7px;font-size:15px}
+ #stage-dough .card{max-width:740px;margin:auto}
+ #stage-dough.mixing .card{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ .mixing #dough-hint,.mixing #dough-next{grid-column:1/-1}
+ .mixing #knead-zone{grid-column:2;grid-row:2/4}
+ .mixing #ing-grid{grid-column:1/-1}
+ .mixing .bowl{max-width:220px}
+}
+@media(max-width:759px){.tray{grid-template-columns:repeat(5,1fr)}.titem .lbl{font-size:10px}.step{padding:6px}.ing .em{font-size:30px}.ing .nm{font-size:12px}.sbtn{font-size:13px}}
 </style>
 </head>
 <body>
@@ -101,17 +144,26 @@ body{font-family:var(--fs);color:var(--tx);min-height:100vh;
   <button class="back-btn" id="pz-sound" aria-label="Toggle sound" style="margin-left:auto;background:#e8843a;box-shadow:0 5px 0 #b9642a;padding:12px 16px;"></button>
 </div>
 <div class="steps">
-  <span class="step" data-s="1">1 · Dough</span>
-  <span class="step" data-s="2">2 · Toppings</span>
-  <span class="step" data-s="3">3 · Bake</span>
-  <span class="step" data-s="4">4 · Enjoy</span>
+  <span class="step" data-s="1">🥣 Dough</span>
+  <span class="step" data-s="2">🍅 Toppings</span>
+  <span class="step" data-s="3">🔥 Bake</span>
+  <span class="step" data-s="4">🍕 Enjoy</span>
 </div>
 
 <!-- STAGE 1: DOUGH -->
 <div class="stage" id="stage-dough">
   <div class="card">
-    <p class="hint" id="dough-hint">Tap the ingredients to add them to the bowl! 🥣</p>
-    <div class="bowl" id="bowl"><span class="b">🥣</span></div>
+    <p class="hint" id="dough-hint">Drag the yellow cards into the bowl or tap them!</p>
+    <div class="bowl" id="bowl"><svg viewBox="0 0 300 165" aria-hidden="true">
+<ellipse cx="150" cy="149" rx="94" ry="10" fill="#dba66e"/>
+<path d="M34 58Q47 154 150 150Q253 154 266 58" fill="#239bba"/>
+<ellipse cx="150" cy="57" rx="119" ry="37" fill="#8cf0e9"/>
+<ellipse cx="150" cy="56" rx="106" ry="27" fill="#166e93"/>
+<ellipse id="mix" cx="150" cy="63" rx="89" ry="18" fill="#ffe3ac"/>
+<path d="M134 18h10V2h12v16h10l-16 18Z" fill="#ef742e"/>
+<g fill="#193956"><circle cx="122" cy="111" r="6"/><circle cx="178" cy="111" r="6"/></g>
+<path d="M139 116Q150 130 161 116" fill="none" stroke="#193956" stroke-width="5" stroke-linecap="round"/>
+</svg></div>
     <div class="chips" id="dough-chips"></div>
     <div class="igrid" id="ing-grid" style="margin-top:12px;"></div>
     <div id="knead-zone" style="display:none;">
@@ -126,7 +178,7 @@ body{font-family:var(--fs);color:var(--tx);min-height:100vh;
 <!-- STAGE 2: BUILD -->
 <div class="stage" id="stage-build">
   <div class="card">
-    <p class="hint" id="build-hint">1) Pick a sauce &amp; spread it!</p>
+    <p class="hint" id="build-hint">🍅 Pick a sauce!</p>
     <div class="pizzaslot" id="slot-build"></div>
     <div class="sauce-pick">
       <button class="sbtn tomato" data-sauce="tomato">🍅 Tomato</button>
@@ -134,7 +186,7 @@ body{font-family:var(--fs);color:var(--tx);min-height:100vh;
       <button class="sbtn white" data-sauce="white">🧄 Creamy</button>
     </div>
     <div class="tool">
-      <button class="tbtn" id="cheese-btn">🧀 Sprinkle cheese</button>
+      <button class="tbtn" id="cheese-btn">🧀 Cheese</button><button class="tbtn" id="undo">↶ Undo</button>
     </div>
     <div class="drawer">
       <div class="tabs">
@@ -190,6 +242,7 @@ body{font-family:var(--fs);color:var(--tx);min-height:100vh;
   const $=id=>document.getElementById(id);
   const stepEls=document.querySelectorAll('.step');
   function showStage(n){
+    window.scrollTo(0,0);
     ['dough','build','bake','result'].forEach((s,i)=>$('stage-'+s).classList.toggle('on',i===n-1));
     stepEls.forEach(e=>e.classList.toggle('on',+e.dataset.s===n));
   }
@@ -206,20 +259,24 @@ body{font-family:var(--fs);color:var(--tx);min-height:100vh;
   const added=new Set();let kneads=0;const NEED_KNEAD=6;
   function initDough(){
     added.clear();kneads=0;$('knead-zone').style.display='none';$('knead-bar').style.width='0';
-    $('dough-chips').innerHTML='';$('bowl').querySelector('.b').textContent='🥣';
+    $('dough-chips').innerHTML='';$('mix').style.opacity=0;
+    $('stage-dough').classList.remove('mixing');
+    $('dough-hint').textContent='Drag the yellow cards into the bowl or tap them!';
+    $('knead-hint').textContent='Tap the dough 6 times! 👐';
+    $('doughball').querySelector('.d').textContent='🫓';
     const g=$('ing-grid');g.innerHTML=INGS.map((x,i)=>`<button class="ing" data-i="${i}"><span class="em">${x.e}</span><span class="nm">${x.n}</span></button>`).join('');
-    Array.from(g.querySelectorAll('.ing')).forEach(b=>b.addEventListener('click',()=>addIng(+b.dataset.i,b)));
+    Array.from(g.querySelectorAll('.ing')).forEach(b=>draggable(b,$('bowl'),INGS[b.dataset.i].e,()=>addIng(+b.dataset.i,b)));
     const nb=$('dough-next');nb.disabled=true;nb.textContent='Add flour, water & yeast first';nb.classList.remove('ready');
   }
   function addIng(i,btn){
-    AC();const x=INGS[i];added.add(x.n);btn.classList.add('done');
+    AC();const x=INGS[i];added.add(x.n);btn.classList.add('done');btn.disabled=true;$('mix').style.opacity=Math.min(1,added.size/3);
     sPour();const bowl=$('bowl');bowl.classList.add('plop');setTimeout(()=>bowl.classList.remove('plop'),300);
     const chips=$('dough-chips');if(!chips.querySelector(`[data-c="${x.n}"]`)){const c=document.createElement('span');c.className='chip';c.dataset.c=x.n;c.textContent=x.e+' '+x.n;chips.appendChild(c);}
     const haveReq=INGS.filter(z=>z.req).every(z=>added.has(z.n));
-    if(haveReq){$('knead-zone').style.display='block';$('dough-hint').textContent='Great! Add extras if you like, then knead. 👐';}
+    if(haveReq){$('stage-dough').classList.add('mixing');$('dough-next').textContent=kneads>=6?'Roll it out! 🥖':'👐 Knead the dough';$('knead-zone').style.display='block';$('dough-hint').textContent='Great! Add extras if you like, then knead. 👐';}
   }
   $('doughball').addEventListener('click',()=>{
-    if(kneads>=NEED_KNEAD)return;AC();kneads++;sKnead();
+    if(kneads>=NEED_KNEAD)return;AC();kneads++;sKnead();$('knead-hint').textContent='👐 '+(6-kneads)+' more taps!';
     const db=$('doughball');db.classList.add('k');setTimeout(()=>db.classList.remove('k'),180);
     $('knead-bar').style.width=Math.round(kneads/NEED_KNEAD*100)+'%';
     if(kneads>=NEED_KNEAD){db.querySelector('.d').textContent='⭕';$('knead-hint').textContent='Dough is ready! 🎉';const nb=$('dough-next');nb.disabled=false;nb.textContent='Roll it out! 🥖';nb.style.background='#2aa84a';sYay();}
@@ -237,56 +294,80 @@ body{font-family:var(--fs);color:var(--tx);min-height:100vh;
   function topHTML(t){return t.svg?topSVG(t.svg):`<span style="font-size:26px">${t.e}</span>`;}
   let sauceType=null,hasCheese=false,topCount=0,cat='savory';
   function initBuild(){
+    $('slot-build').appendChild(pizza);$('undo').disabled=true;
     sauceType=null;hasCheese=false;topCount=0;cat='savory';
     const ls=$('lsauce');ls.className='layer sauce';const lc=$('lcheese');lc.className='layer cheese';$('lptop').innerHTML='';
     $('lbake').style.opacity='0';pizza.style.filter='';
     document.querySelectorAll('.sbtn').forEach(b=>b.classList.remove('sel'));
     $('cheese-btn').classList.remove('on');
-    $('build-hint').textContent='1) Pick a sauce & spread it!';
+    $('build-hint').textContent='🍅 Drag a sauce onto the dough or tap it!';
     const nb=$('build-next');nb.disabled=true;nb.textContent='Spread some sauce first';nb.style.background='';
-    $('slot-build').appendChild(pizza);
     renderTray();
     document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.cat===cat));
   }
   function renderTray(){
     const list=cat==='savory'?SAVORY:SWEET;
-    $('tray').innerHTML=list.map((t,i)=>`<div class="titem" data-i="${i}">${topHTML(t)}<span class="lbl">${t.l}</span></div>`).join('');
-    Array.from($('tray').querySelectorAll('.titem')).forEach(el=>attachDrag(el,()=>(cat==='savory'?SAVORY:SWEET)[+el.dataset.i]));
+    $('tray').innerHTML=list.map((t,i)=>`<button class="titem" data-i="${i}">${topHTML(t)}<span class="lbl">${t.l}</span></button>`).join('');
+    Array.from($('tray').querySelectorAll('.titem')).forEach(el=>{const t=list[el.dataset.i];draggable(el,pizza,topHTML(t),(x,y)=>placeTop(x,y,t))});
   }
   document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{cat=t.dataset.cat;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));renderTray();}));
-  document.querySelectorAll('.sbtn').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.sbtn').forEach(b=>draggable(b,pizza,b.textContent.split(' ')[0],()=>{
     AC();sauceType=b.dataset.sauce;sSprinkle();
     const ls=$('lsauce');ls.className='layer sauce on'+(sauceType==='bbq'?' bbq':sauceType==='white'?' white':'');
     document.querySelectorAll('.sbtn').forEach(x=>x.classList.toggle('sel',x===b));
-    $('build-hint').textContent='2) Add cheese & drag toppings, then bake!';
+    $('build-hint').textContent='🧀 Drag or tap toppings, then bake!';
     const nb=$('build-next');nb.disabled=false;nb.textContent='Bake it! 🔥';nb.style.background='#e8843a';nb.style.boxShadow='0 5px 0 #b9642a';
   }));
-  $('cheese-btn').addEventListener('click',()=>{AC();hasCheese=!hasCheese;$('lcheese').classList.toggle('on',hasCheese);$('cheese-btn').classList.toggle('on',hasCheese);sSprinkle();});
+  draggable($('cheese-btn'),pizza,'🧀',()=>{AC();hasCheese=!hasCheese;$('lcheese').classList.toggle('on',hasCheese);$('cheese-btn').classList.toggle('on',hasCheese);sSprinkle();});
   $('build-next').addEventListener('click',()=>{if($('build-next').disabled)return;AC();goBake();});
 
   // ---- Drag & drop ----
-  let clone=null,dragT=null,startX=0,startY=0,moved=false;
-  function attachDrag(el,getT){
-    el.addEventListener('pointerdown',e=>{
-      e.preventDefault();AC();dragT=getT();startX=e.clientX;startY=e.clientY;moved=false;
-      clone=document.createElement('div');clone.id='drag-clone';clone.innerHTML=topHTML(dragT);document.body.appendChild(clone);
-      moveClone(e.clientX,e.clientY);
-      window.addEventListener('pointermove',onMove);window.addEventListener('pointerup',onUp,{once:true});
-    });
+  let dragging=false;
+  function draggable(el,target,art,apply){
+    el.addEventListener('click',e=>{if(e.detail===0 && !dragging) tap()});
+    function tap(){
+      const a=topCount*2.4, r=topCount?16+(topCount%4)*7:0;
+      apply(50+Math.cos(a)*r,50+Math.sin(a)*r);
+    }
+    el.onpointerdown=e=>{
+      if(dragging || e.button!==0 || !e.isPrimary)return;
+      e.preventDefault();AC();dragging=true;
+      el.setPointerCapture(e.pointerId);
+      const ghost=document.createElement('div');
+      ghost.id='drag-clone';ghost.innerHTML=art;document.body.appendChild(ghost);
+      target.classList.add('aiming');
+      let moved=false;
+      function move(p){
+        if(p.pointerId!==e.pointerId)return;
+        moved ||= Math.hypot(p.clientX-e.clientX,p.clientY-e.clientY)>12;
+        ghost.style.left=p.clientX+'px';ghost.style.top=p.clientY+'px';
+        const rect=target.getBoundingClientRect();
+        const dx=(p.clientX-rect.left)/rect.width-.5,dy=(p.clientY-rect.top)/rect.height-.5;
+        const d=Math.hypot(dx,dy), inside=d<.55;
+        target.classList.toggle('over',inside);
+        const scale=100*Math.min(1,.43/(d||1));
+        return {inside,x:50+dx*scale,y:50+dy*scale};
+      }
+      function end(p){
+        if(p.pointerId!==e.pointerId)return;
+        const pos=move(p);
+        el.onpointermove=el.onpointerup=el.onpointercancel=el.onlostpointercapture=null;
+        ghost.remove();dragging=false;target.classList.remove('aiming','over');
+        if(p.type!=='pointerup')return;
+        if(!moved)tap();
+        else if(pos.inside)apply(pos.x,pos.y);
+      }
+      move(e);el.onpointermove=move;
+      el.onpointerup=el.onpointercancel=el.onlostpointercapture=end;
+    };
   }
-  function moveClone(x,y){if(clone){clone.style.left=x+'px';clone.style.top=y+'px';}}
-  function onMove(e){if(Math.abs(e.clientX-startX)>4||Math.abs(e.clientY-startY)>4)moved=true;moveClone(e.clientX,e.clientY);}
-  function onUp(e){
-    window.removeEventListener('pointermove',onMove);
-    if(clone){clone.remove();clone=null;}
-    const r=pizza.getBoundingClientRect();const cx=r.left+r.width/2,cy=r.top+r.height/2;
-    const dx=e.clientX-cx,dy=e.clientY-cy,dist=Math.hypot(dx,dy),rad=r.width/2;
-    if(dist<=rad*0.9){placeTop((e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100,dragT);}
-    else if(!moved){const a=Math.random()*6.28,rr=Math.random()*rad*0.82;placeTop((cx+Math.cos(a)*rr-r.left)/r.width*100,(cy+Math.sin(a)*rr-r.top)/r.height*100,dragT);}
-    dragT=null;
-  }
+  $('undo').onclick=()=>{
+    if(!topCount)return;
+    $('lptop').lastElementChild.remove();
+    topCount--; $('undo').disabled=topCount===0;sPlop();
+  };
   function placeTop(xp,yp,t){
-    if(topCount>=60)return;topCount++;
+    if(topCount>=60)return;topCount++;$('undo').disabled=false;
     const s=document.createElement('span');s.className='top';s.style.left=xp+'%';s.style.top=yp+'%';s.style.transform=`translate(-50%,-50%) rotate(${Math.floor(Math.random()*360)}deg)`;
     s.innerHTML=topHTML(t);$('lptop').appendChild(s);sPlop();
   }
@@ -296,10 +377,12 @@ body{font-family:var(--fs);color:var(--tx);min-height:100vh;
   function goBuild(){showStage(2);initBuild();}
   function goBake(){
     showStage(3);$('slot-bake').appendChild(pizza);$('lbake').style.opacity='0';pizza.style.filter='';
-    bakeElapsed=0;baking=true;$('done-mk').style.left='0%';AC();ovenHum(true);
+    $('bake-out').textContent='🧤 Take it out!';bakeElapsed=0;baking=true;$('done-mk').style.left='0%';AC();ovenHum(true);
     let last=performance.now();
     function loop(now){
-      if(!baking)return;const dt=(now-last)/1000;last=now;bakeElapsed+=dt;
+      if(!baking)return;const dt=(now-last)/1000;last=now;const prev=bakeElapsed;bakeElapsed+=Math.min(.1,dt);
+      if(prev<5 && bakeElapsed>=5){sDing();$('bake-out').textContent='⭐ Perfect! Take it out now!';$('bake-out').style.background='#209549'}
+      if(bakeElapsed>=11 || bakeElapsed<5){$('bake-out').style.background='#e8843a';$('bake-out').textContent='🧤 Take it out!'}
       const p=Math.min(1,bakeElapsed/MAXBAKE);
       $('done-mk').style.left=(p*100)+'%';
       $('lbake').style.opacity=Math.max(0,Math.min(0.72,(bakeElapsed-3)/(MAXBAKE-3)*0.72));

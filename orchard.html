@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Melon Grove</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+body{margin:0;background:linear-gradient(#a3ecd2,#edffc7 70%,#9bdd80);color:#144e42;font:800 clamp(15px,2vh,22px) system-ui;display:flex;flex-direction:column;align-items:center;height:100vh;height:100dvh;padding:max(10px,env(safe-area-inset-top)) 8px max(12px,env(safe-area-inset-bottom));gap:10px}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:6px;width:min(100%,700px);flex-wrap:wrap}
+button,a{font:inherit;color:white;text-decoration:none;border:none;border-radius:30px;background:#137665;padding:10px 16px;box-shadow:0 4px #0b5244;cursor:pointer;min-height:44px}
+strong{font-size:1.2em}main{flex:1;min-height:0;width:100%;display:grid;place-items:center;position:relative;grid-template-rows:100%}
+canvas{display:block;touch-action:none;max-width:100%;max-height:100%;border-radius:24px;box-shadow:0 6px #995634;background:#fff7d7}
+p{text-align:center;margin:0;font-size:.92em}aside{position:absolute;text-align:center;background:white;padding:24px;border-radius:22px;box-shadow:0 6px #19433244}
+h2{margin:0 0 15px}footer{justify-content:center;gap:22px}
+@media(max-width:520px){strong{font-size:15px}button,a{padding:8px 10px}header{justify-content:center}footer{gap:10px}}
+</style>
+<header><a href="index.html">‹ Back</a><strong>Melon Grove</strong><span id="score">⭐ 0</span><button id="sound" aria-label="Toggle sound">🔊</button></header>
+<p>Slide to aim, lift to drop. Match two fruits to grow a bigger one!</p>
+<main>
+<canvas width="960" height="1200" aria-label="Fruit basket"></canvas>
+<aside hidden><h2></h2><button id="again">Play again</button></aside>
+</main>
+<footer><span id="next"></span><span id="best"></span><button id="restart">↻ Restart</button></footer>
+<script>
+const $=s=>document.querySelector(s), board=$('canvas'), c=board.getContext('2d');
+c.scale(2,2);
+const fruits=[
+  ['Blueberry',18,'#6376ed'],['Cherry',24,'#ef4263'],['Plum',31,'#b867cf'],
+  ['Orange',39,'#ff9634'],['Lime',49,'#a2d732'],['Peach',60,'#ff9987'],
+  ['Apple',73,'#d82942'],['Melon',90,'#32bf77']
+];
+let balls=[],pops=[],current,next,x,score,delay,danger,over,best=0,muted=false,ac,drag=null;
+try{best=Number(localStorage.melonBest)||0}catch{}
+function ping(f,d=.16){
+  if(!ac||muted)return;
+  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
+  o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.6,t+d);
+  g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g).connect(ac.destination);o.start();o.stop(t+d);
+}
+function audio(){
+  if(window.AudioContext&&!muted){ac??=new AudioContext();ac.resume()}
+}
+$('#sound').onclick=()=>{muted=!muted;$('#sound').textContent=muted?'🔇':'🔊';audio();ping(600)};
+function hud(){
+  if(score>best){best=score;try{localStorage.melonBest=best}catch{}}
+  $('#score').textContent='⭐ '+score;
+  $('#best').textContent='🏆 '+best;
+  $('#next').textContent='Next · '+fruits[next][0];
+}
+function reset(){
+  balls=[];pops=[];current=next=score=delay=danger=0;x=240;over=false;drag=null;
+  $('aside').hidden=true;hud();
+}
+$('#again').onclick=reset;
+$('#restart').onclick=()=>{if(!balls.length||over||confirm('Start a new basket?'))reset()};
+function ball(i,x,y){return {i,x,y,r:fruits[i][1],vx:0,vy:0,age:0}}
+function aim(e){
+  const rect=board.getBoundingClientRect(),r=fruits[current][1]+12;
+  x=Math.max(r,Math.min(480-r,(e.clientX-rect.left)*480/rect.width));
+}
+board.onpointerdown=e=>{
+  if(over||delay>0||drag!==null)return;
+  audio();drag=e.pointerId;board.setPointerCapture(drag);aim(e);
+};
+board.onpointermove=e=>{if(e.pointerId===drag)aim(e)};
+board.onlostpointercapture=board.onpointercancel=e=>{if(e.pointerId===drag)drag=null};
+board.onpointerup=e=>{
+  if(e.pointerId!==drag||over)return;
+  aim(e);drag=null;balls.push(ball(current,x,47));ping(165);
+  current=next;next=Math.floor(Math.random()*4);delay=.42;aim(e);hud();
+};
+function end(win){
+  over=true;drag=null;
+  $('h2').textContent=(win?'🍉 You grew a melon!':'Basket full!')+' ⭐ '+score;
+  $('aside').hidden=false;ping(win?880:130,.45);
+}
+function merge(a,b){
+  const f=ball(a.i+1,(a.x+b.x)/2,(a.y+b.y)/2);
+  f.vy=-90;f.vx=(a.vx+b.vx)*.38;
+  balls=balls.filter(o=>o!==a&&o!==b);balls.push(f);
+  const points=2**f.i;
+  score+=points;hud();ping(270+75*f.i,.27);
+  pops.push({x:f.x,y:f.y,r:f.r,t:0,points});
+  if(f.i===fruits.length-1){f.y=Math.min(f.y,543-f.r);end(true)}
+}
+function step(dt){
+  delay-=dt;
+  for(const b of balls){
+    b.age+=dt;b.vy+=1150*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.vx*=.994;
+  }
+  // Solve contacts repeatedly so stacked fruit can support one another.
+  for(let pass=0;pass<7;pass++){
+    for(let j=0;j<balls.length;j++){
+      const a=balls[j];
+      if(a.x<a.r+12||a.x>468-a.r){
+        a.x=Math.max(12+a.r,Math.min(468-a.r,a.x));a.vx*=-.32;
+      }
+      if(a.y>543-a.r){
+        a.y=543-a.r;a.vy=a.vy>80?-a.vy*.21:0;a.vx*=.96;
+      }
+      for(let k=0;k<j;k++){
+        const b=balls[k],dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy);
+        if(d>a.r+b.r)continue;
+        if(a.i===b.i){merge(a,b);return}
+        const nx=d?dx/d:1,ny=d?dy/d:0,depth=a.r+b.r-d;
+        const share=b.r*b.r/(a.r*a.r+b.r*b.r);
+        a.x+=depth*nx*share;a.y+=depth*ny*share;
+        b.x-=depth*nx*(1-share);b.y-=depth*ny*(1-share);
+        const impulse=Math.max(0,(b.vx-a.vx)*nx+(b.vy-a.vy)*ny)*1.12;
+        a.vx+=impulse*nx*share;a.vy+=impulse*ny*share;
+        b.vx-=impulse*nx*(1-share);b.vy-=impulse*ny*(1-share);
+      }
+    }
+  }
+  danger=balls.some(b=>b.age>.8&&b.y-b.r<100)?danger+dt:0;
+  if(danger>1.4)end(false);
+}
+function dot(x,y,r,col){
+  c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();
+}
+function fruit(i,x,y,r){
+  c.save();c.translate(x,y);c.scale(r/50,r/50);
+  dot(0,0,50,'#633139');dot(0,0,47,fruits[i][2]);
+  c.lineWidth=5;c.lineCap='round';
+  if(i===7){
+    c.strokeStyle='#147657';
+    for(const side of [-1,1])for(const offset of [10,29]){
+      c.beginPath();c.moveTo(side*offset*.5,-42);c.quadraticCurveTo(side*offset*2,0,side*offset*.5,42);c.stroke();
+    }
+  }
+  if(i!==0&&i!==7){
+    c.fillStyle='#197849';c.beginPath();c.ellipse(11,-44,16,7,-.55,0,7);c.fill();
+    c.strokeStyle='#673d29';c.beginPath();c.moveTo(0,-38);c.lineTo(-5,-53);c.stroke();
+  }
+  dot(-23,-24,8,'#ffffff88');
+  for(const s of [-1,1]){dot(16*s,2,5,'#322142');dot(25*s,11,5,'#ffb5ac')}
+  c.strokeStyle='#322142';c.lineWidth=3.7;c.beginPath();c.arc(0,9,8,.2,2.94);c.stroke();c.restore();
+}
+function draw(dt){
+  c.clearRect(0,0,480,600);
+  c.fillStyle='#ce8046';c.fillRect(0,95,12,450);c.fillRect(468,95,12,450);c.fillRect(0,543,480,57);
+  c.strokeStyle=danger?'#e42233':'#e4ac74';c.lineWidth=danger?5:2;
+  c.setLineDash([7,7]);c.beginPath();c.moveTo(12,100);c.lineTo(468,100);c.stroke();
+  if(!over){
+    c.strokeStyle='#38765070';c.beginPath();c.moveTo(x,48);c.lineTo(x,540);c.stroke();
+    c.globalAlpha=delay>0?.4:1;fruit(current,x,47,fruits[current][1]);c.globalAlpha=1;
+    const side=x>340?60:420;
+    dot(side,45,35,'#ffe7b2');fruit(next,side,38,19);
+    c.font='bold 13px system-ui';c.textAlign='center';c.fillStyle='#65352d';c.fillText('NEXT',side,72);
+  }
+  c.setLineDash([]);
+  for(const b of balls)fruit(b.i,b.x,b.y,b.r);
+  for(let i=0;i<8;i++){
+    fruit(i,30+60*i,572,20);
+    if(i<7){c.fillStyle='white';c.font='bold 20px system-ui';c.textAlign='center';c.fillText('›',60+i*60,578)}
+  }
+  for(const p of pops){
+    p.t+=dt;c.globalAlpha=Math.max(0,1-p.t*1.6);
+    for(let i=0;i<12;i++)dot(p.x+Math.cos(i*.524)*(p.r+p.t*85),p.y+Math.sin(i*.524)*(p.r+p.t*85),4,'#ffbc20');
+    c.fillStyle='#103e36';c.font='900 23px system-ui';c.fillText('+'+p.points,p.x,p.y-p.r-p.t*75);
+  }
+  c.globalAlpha=1;pops=pops.filter(p=>p.t<.65);
+}
+let last=0,remaining=0;
+function frame(t){
+  const dt=Math.min(.05,(t-last)/1000);last=t;remaining+=dt;
+  while(remaining>=1/120){if(!over)step(1/120);remaining-=1/120}
+  draw(dt);requestAnimationFrame(frame);
+}
+reset();requestAnimationFrame(frame);
+</script>
+</html>

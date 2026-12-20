@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffd23f">
-<meta name="description" content="Fun games for little kids — eleven games to play online or offline.">
+<meta name="description" content="Fun games for little kids — twelve games to play online or offline.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,6 +21,7 @@ body{font-family:var(--fs);min-height:100vh;color:#3a2a1e;overflow-x:hidden;
   padding:max(20px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));}
 #wrap{width:100%;max-width:1040px;position:relative;z-index:1;}
 #offline{display:block;width:fit-content;margin:10px auto 0;background:#fff9ed;color:#54345c;font-size:14px;font-weight:700;border-radius:20px;padding:6px 14px;}
+#update{font:700 15px var(--fs);border:0;background:#fff9ed;color:#54345c;min-height:44px;border-radius:24px;padding:10px 18px;margin-top:10px;box-shadow:0 4px #a9457244;cursor:pointer}
 #offline[hidden]{display:none;}
 .hero{text-align:center;margin:6px 0 26px;}
 .hello{display:inline-block;font-size:clamp(36px,9vw,64px);font-weight:800;letter-spacing:.5px;color:#fff;
@@ -65,6 +66,7 @@ body{font-family:var(--fs);min-height:100vh;color:#3a2a1e;overflow-x:hidden;
     <h1 class="hello">🎈 Fun Games!</h1>
     <p class="sub">Tap a game to play 👇</p>
     <span id="offline" role="status" hidden></span>
+    <button hidden id="update">↻ Check for Update</button>
   </header>
 
   <main class="games">
@@ -285,6 +287,21 @@ body{font-family:var(--fs);min-height:100vh;color:#3a2a1e;overflow-x:hidden;
         <span class="play">Play ▶</span>
       </div>
     </a>
+    <a class="game" style="background:#23a981" href="orchard.html" aria-label="Play Melon Grove">
+      <div class="thumb">
+        <svg viewBox="0 0 240 150" aria-hidden="true">
+          <circle cx="120" cy="76" r="65" fill="#40c57a" stroke="#135845" stroke-width="5"/>
+          <path d="M106 15Q56 77 106 137M134 15Q184 77 134 137M120 13V139" stroke="#218752" stroke-width="8" fill="none"/>
+          <circle cx="50" cy="100" r="35" fill="#ff9b2c" stroke="#803637" stroke-width="4"/>
+          <circle cx="190" cy="100" r="35" fill="#f85875" stroke="#803637" stroke-width="4"/>
+          <g fill="#302344"><circle cx="99" cy="68" r="6"/><circle cx="141" cy="68" r="6"/>
+          <circle cx="40" cy="98" r="4"/><circle cx="60" cy="98" r="4"/><circle cx="180" cy="98" r="4"/><circle cx="200" cy="98" r="4"/></g>
+          <path d="M109 83Q120 99 131 83M43 107Q50 117 57 107M183 107Q190 117 197 107" fill="none" stroke="#302344" stroke-width="4" stroke-linecap="round"/>
+          <path d="M50 68Q48 44 24 46Q26 64 50 68M190 68Q192 44 216 46Q214 64 190 68" fill="#14664a"/>
+        </svg>
+      </div>
+      <div class="glabel"><span class="gname">Melon Grove<span class="gtag">Match &amp; grow fruit!</span></span><span class="play">Play ▶</span></div>
+    </a>
   </main>
 
   <p class="foot">Made with 🍩 and ❤️ · more games coming soon</p>
@@ -312,7 +329,38 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   function failed() {
     badge.textContent = 'Connect to Wi-Fi and reopen to save games offline';
   }
-  navigator.serviceWorker.register('./sw.js').then(registration => {
+  const update = document.getElementById('update');
+  const version = 'v3';
+  const ready = '✓ Ready offline · '+version;
+  const workers = navigator.serviceWorker;
+  const alreadyInstalled = !!workers.controller;
+  if(alreadyInstalled) workers.addEventListener('controllerchange',()=>location.reload(),{once:true});
+  workers.register('./sw.js',{updateViaCache:'none'}).then(registration => {
+    update.hidden=false;
+    update.onclick=async()=>{
+      update.disabled=true;
+      badge.textContent='Checking for updates…';
+      try{
+        await registration.update();
+        const worker=registration.installing || registration.waiting;
+        if(worker){
+          badge.textContent='Saving the new games…';
+          await new Promise((resolve,reject)=>{
+            worker.onstatechange=()=>{
+              if(worker.state==='activated') resolve();
+              if(worker.state==='redundant') reject();
+            };
+          });
+          location.reload();
+        }else{
+          badge.textContent='✓ Up to date · '+version+' · Ready offline';
+        }
+      }catch{
+        badge.textContent='Couldn’t check for updates · '+version+' · Try again online';
+      }finally{
+        update.disabled=false;
+      }
+    };
     const installing = registration.installing;
     if (installing && !registration.active) {
       installing.addEventListener('statechange', () => {
@@ -321,7 +369,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     }
     return navigator.serviceWorker.ready;
   }).then(() => {
-    badge.textContent = '✓ Ready offline';
+    badge.textContent = ready;
   }).catch(failed);
 }
 </script>
