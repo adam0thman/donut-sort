@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fun Games</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+body{margin:0;background:#182846;color:#fff;font:800 clamp(15px,2vw,21px) system-ui;display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;overscroll-behavior:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+body.magic{background:#33215c}
+header,footer{display:flex;align-items:center;justify-content:space-between;padding:10px 2.5% 14px;gap:10px}
+button,a{border:0;border-radius:30px;background:#fff;color:#1d3052;font:inherit;text-decoration:none;box-shadow:0 4px #0004;min-height:44px;min-width:46px;padding:8px 15px;touch-action:none;cursor:pointer}
+button:active,a:active,.held{transform:translateY(4px);box-shadow:none!important}
+header span{margin-right:auto}
+main{position:relative;min-height:0;flex:1}
+canvas#scene{display:block;width:100%;height:100%;touch-action:none}
+footer{padding:10px 4% 17px;background:linear-gradient(#ffffff10,transparent);touch-action:none}
+#arrows{display:flex;gap:14px}
+#arrows button,#action,#pad{width:clamp(88px,14vmin,148px);aspect-ratio:1;font-size:clamp(24px,5vmin,52px);border:4px solid white;box-shadow:0 7px #09162e;background:#387fea;color:white;display:grid;place-items:center}
+#action{border-radius:50%;background:radial-gradient(circle at 45% 20%,#ff6969,#ed193c 62%,#b10935);box-shadow:0 7px #860831;font-size:clamp(16px,2.7vmin,28px)}
+#pad{border-radius:50%;position:relative;background:#201641;border-color:#b497ff;color:#d5bfff;touch-action:none}
+#pad:before{content:'✥';font-size:1.6em}
+#knob{position:absolute;width:52%;height:52%;background:radial-gradient(circle at 40% 30%,#d3acff,#8552ef);border-radius:50%;border:3px solid white;pointer-events:none;box-shadow:0 4px #130e36}
+#hint{text-align:center;max-width:42%;font-size:clamp(13px,2.2vmin,21px);color:#ebefff}
+#notice{position:absolute;z-index:2;top:8px;left:50%;transform:translateX(-50%);background:#16274ce8;padding:9px 15px;border-radius:18px;width:max-content;max-width:95%;pointer-events:none}section{position:absolute;inset:0;background:#14224661;display:grid;place-items:center;overflow:auto;padding:12px}
+article{background:#fff9e9;color:#213157;box-shadow:0 8px #14224666;border-radius:32px;text-align:center;width:min(420px,100%);padding:18px 25px 23px}
+#cover{width:min(100%,29vh);display:block;margin:auto;border-radius:20px}
+h1{font-size:clamp(26px,4vmin,40px);margin:6px 0}
+p{font-size:18px;line-height:1.4;margin:8px 0 18px}
+#go{padding:12px 48px;background:#ffdb42;box-shadow:0 5px #efa328;font-size:23px}
+[hidden]{display:none!important}
+@media(max-height:660px){#cover{display:none}article{padding:10px}p{font-size:15px;margin:5px}footer{padding:4px 4% 10px}}
+@media(max-width:840px){header{gap:5px;flex-wrap:wrap}#stats{order:6;width:100%;text-align:center}#hint{display:none}header button,a{padding:6px 10px}#arrows{gap:6px}}
+@media(min-width:610px){#hint{display:block}}
+</style>
+<header><a href="index.html">‹ Back</a><span></span><div id="stats"></div><button id="tilt">Tilt: off</button><button id="center" hidden>Center</button><button id="sound" aria-label="Toggle sound">🔊</button><button id="pause" aria-label="Pause" disabled>Ⅱ</button></header>
+<main>
+<canvas id="scene"></canvas>
+<div id="notice" role="status" hidden></div><section><article><canvas id="cover" width="480" height="300"></canvas><h1></h1><p></p><button id="go">Play ▶</button></article></section>
+</main>
+<footer>
+<div id="arrows"><button id="left" aria-label="Steer left">◀</button><button id="right" aria-label="Steer right">▶</button></div>
+<div id="pad" aria-label="Drag to move"><div id="knob"></div></div>
+<div id="hint"></div>
+<button id="action"></button>
+</footer>
+<script src="quest-art.js"></script>
+<script src="quest.js"></script>
+</html>

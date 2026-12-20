@@ -11,6 +11,8 @@ Open the play link in Safari. Tap Share → More → Add to Home Screen, enable 
 Use **Check for Update** on the picker while online. The picker reloads when a new version is installed.
 
 ## Games
+- **Sunny Speedway** — race 1,500 metres, collect stars and avoid cars. Hold the arrows to steer and BRAKE to slow down. On an iPad, tap Tilt, allow motion access if prompted, then hold the iPad in your normal position and tap Center.
+- **Potion Quest** — use the purple stick to explore the island and hold CAST to throw magic bottles. Follow the gold arrow, level up and defeat the crowned slime.
 - **Melon Grove** — slide and release fruit into the basket. Matching fruit merge into larger fruit until you grow a watermelon.
 - **Bubble Pop** — tap rising bubbles in three increasingly fast 20-second rounds. Golden bubbles give three stars.
 - **Star Patrol** — drag or use arrow keys to aim an auto-firing spaceship. Avoid comets and clear three accelerating waves. Earn alternating six-second Triple Shot and Rapid Fire upgrades.
