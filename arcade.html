@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fun Games</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;background:linear-gradient(#3ad9e4,#296ec6);padding:max(10px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom));font:800 clamp(15px,2vw,22px) system-ui;color:white}
+body.space{background:linear-gradient(#442596,#190f48)}
+header,main{width:min(100%,1100px);margin:auto}
+header{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+strong{margin-right:auto;font-size:1.25em;text-shadow:0 3px #143a7766}
+button,a{border:0;background:white;color:#283469;border-radius:24px;box-shadow:0 4px #15295155;padding:10px 15px;font:inherit;text-decoration:none;cursor:pointer;min-width:46px;min-height:44px}
+button:active,a:active{transform:translateY(3px)}
+main{position:relative;min-height:0;flex:1;border:4px solid white;border-radius:28px;overflow:hidden;background:linear-gradient(#74efe4,#249add 60%,#2559ab);box-shadow:0 6px #11235255}
+.space main{background:radial-gradient(ellipse at 20% 80%,#54258d,transparent 60%),linear-gradient(#110f3a,#262569)}
+canvas{width:100%;height:100%;display:block;touch-action:none}
+section{position:absolute;inset:0;display:grid;place-items:center;background:#13194433;overflow:auto;padding:12px}
+[hidden]{display:none}
+article{text-align:center;background:#fffdf5;border-radius:32px;color:#253667;width:min(100%,410px);padding:20px;box-shadow:0 9px #12174555}
+img{height:min(19vh,145px);display:block;margin:auto}
+h1{margin:0;letter-spacing:-1px;line-height:1.15}
+p{font-size:18px;line-height:1.45;margin:12px auto}
+#go{background:#ffd443;box-shadow:0 5px #ee9821;padding:12px 36px;margin-bottom:8px;font-size:23px}
+#status{display:flex;justify-content:space-between;gap:12px}
+@media(max-width:700px){#status{order:5;width:100%}button,a{padding:8px 10px}}
+@media(max-height:500px){img{display:none}article{padding:12px}p{margin:6px}}
+</style>
+<header><a href="index.html">‹ Back</a><strong></strong><div id="status"><span id="points"></span><span id="level"></span><span id="left"></span></div>
+<button id="sound" aria-label="Toggle sound">🔊</button><button id="pause" aria-label="Pause" disabled>Ⅱ</button></header>
+<main>
+<canvas></canvas>
+<section><article><img alt=""><h1></h1><p></p><button id="go">Play ▶</button></article></section>
+</main>
+<script src="arcade.js"></script>
+</html>

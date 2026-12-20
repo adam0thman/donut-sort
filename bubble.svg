@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150">
+<defs>
+<g id="orb" stroke="white" stroke-width="4">
+<circle r="56" fill="currentColor"/>
+<path d="M-43 -12Q-36 -38 -10 -43" stroke-width="9" stroke-linecap="round" fill="none"/>
+<path d="M-30 33Q0 56 30 33" stroke-opacity=".4" stroke-width="7" fill="none"/>
+<g fill="#352058" stroke="none"><ellipse cx="-19" rx="5" ry="8"/><ellipse cx="19" rx="5" ry="8"/></g>
+<path d="M-9 10Q0 23 9 10" fill="none" stroke="#352058" stroke-linecap="round"/>
+</g></defs>
+<use href="#orb" transform="translate(56 95) scale(.76)" color="#52e3c4"/>
+<use href="#orb" transform="translate(188 52) scale(.74)" color="#ffcf44"/>
+<use href="#orb" transform="translate(122 80) scale(1.09)" color="#ff7ab5"/>
+<path fill="#fff" d="M40 7l5 14 14 5-14 5-5 14-5-14-14-5 14-5zm160 90 5 14 14 5-14 5-5 14-5-14-14-5 14-5z"/>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150">
+<defs><g id="fly">
+<path d="M-18 18Q-42 -10 -12 -12L0 0 12 -12Q42 -10 18 18Z" fill="#ff75b6"/>
+<path d="M0 -33Q22 -15 14 17H-14Q-22 -15 0 -33" fill="white"/>
+<circle cy="-6" r="10" fill="#354286"/><circle cy="-7" r="6" fill="#61f5ff"/>
+<path d="M-9 20L0 39 9 20" fill="#ffbf21"/>
+</g>
+<g id="bug" fill="currentColor"><path d="M-8 -10L-17 -21M8 -10L17 -21" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+<rect x="-26" y="-15" width="52" height="34" rx="17"/>
+<rect x="-19" y="-9" width="38" height="20" rx="10" fill="#262356"/>
+<g fill="white"><circle cx="-8" r="4"/><circle cx="8" r="4"/></g></g></defs>
+<use href="#bug" transform="translate(49 48) rotate(-18)" color="#73f8ba"/>
+<use href="#bug" transform="translate(121 25)" color="#ff88c4"/>
+<use href="#bug" transform="translate(191 48) rotate(18)" color="#73f8ba"/>
+<use href="#fly" transform="translate(120 103) scale(1.16)"/>
+<path fill="#fff574" d="M50 84l5 15 15 5-15 5-5 15-5-15-15-5 15-5zm139 0 5 15 15 5-15 5-5 15-5-15-15-5 15-5z"/>
+</svg>

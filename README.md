@@ -9,6 +9,8 @@ A tiny arcade of colorful games for little kids. No ads, no tracking, no depende
 Open the play link in Safari. Tap Share → More → Add to Home Screen, enable Open as Web App and tap Add. Launch Fun Games from its icon while online and wait for **✓ Ready offline**. Repeat on each iPad. If site data is cleared, reopen online to download the games again.
 
 ## Games
+- **Bubble Pop** — tap rising bubbles in three 20-second rounds. Golden bubbles give three stars.
+- **Star Patrol** — drag or use arrow keys to aim an auto-firing spaceship. Avoid comets and clear three waves.
 - **🍩 Donut Sort** (ages ~5–7) — sort the donut towers so each pole holds one flavor. 8 levels, undo / restart / new deal, every level verified solvable.
 - **🍓 Yummy Match** (ages ~3–5) — a gentle memory game: tap two cards to find the matching treats. 4 levels that grow from 3 to 8 pairs.
 - **🐾 Baby Animals** (ages ~4–7) — see a hand-drawn animal and tap the right baby name (a baby cow is a Calf!). The question is read aloud for pre-readers, with gentle retry-until-right. 11 animals, 8 questions a round.
@@ -25,6 +27,6 @@ A big friendly **Back** button on every game returns to the game-picker hub. Che
 
 ## Development
 
-The picker and nine games are self-contained HTML files using inline SVG and Web Audio. Serve the root on localhost or HTTPS for offline installation. GitHub Pages publishes the root of main.
+The original nine games are self-contained HTML files. Bubble Pop and Star Patrol share arcade.html and arcade.js. All sounds use Web Audio. Serve the root on localhost or HTTPS for offline installation. GitHub Pages publishes the root of main.
 
 When updating games, bump the cache version in `sw.js` and add any new pages or assets to its file list. Test by loading the picker online, waiting for the offline indicator, then reopening offline and launching each game.

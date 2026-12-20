@@ -1,7 +1,8 @@
 // Change the version when publishing new game files.
 const prefix = 'donut-sort-offline-';
-const version = prefix + '1';
+const version = prefix + '2';
 const files = [
+  'arcade.html', 'arcade.js', 'bubble.svg', 'patrol.svg',
   'index.html', 'animals.html', 'codebreaker.html', 'donut-sort.html',
   'flags.html', 'match.html', 'math.html', 'pizza.html', 'typing.html',
   'whack.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'
