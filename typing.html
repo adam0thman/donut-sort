@@ -63,7 +63,7 @@ body{font-family:var(--fs);color:var(--tx);min-height:100vh;
     <div class="panel">
       <div style="font-size:46px;line-height:1;margin-bottom:6px;">🦈</div>
       <div id="ts-title" style="font-size:24px;font-weight:800;color:#1f7a8c;">Typing Shark</div>
-      <div id="ts-sub" style="font-size:15px;color:#5a7078;font-weight:700;margin:8px 0 6px;">Type each word before it reaches the bottom!<br>⌨️ Best played on a computer keyboard.</div>
+      <div id="ts-sub" style="font-size:15px;color:#5a7078;font-weight:700;margin:8px 0 6px;">Type each word before it reaches the bottom!<br>⌨️ Use the on-screen keyboard or a connected one.</div>
       <div id="ts-result" style="font-size:16px;color:#0e2a33;font-weight:800;margin:8px 0;"></div>
       <button class="bigbtn" id="ts-start">Start ▶</button>
     </div>
@@ -158,6 +158,19 @@ body{font-family:var(--fs);color:var(--tx);min-height:100vh;
   function burst(){const e=['⭐','🎉','✨','🫧'];for(let k=0;k<14;k++){const d=document.createElement('div');d.className='pop';d.textContent=e[Math.floor(Math.random()*e.length)];d.style.left=Math.round(Math.random()*100)+'%';d.style.top=(Math.random()*sea.clientHeight)+'px';d.style.fontSize=(18+Math.random()*16)+'px';sea.appendChild(d);setTimeout(()=>d.remove(),500);}}
   function updBuf(){bufEl.textContent=target?target.text.slice(0,target.typed):'';}
 
+  // Keep falling words above the iPad software keyboard.
+  function fitSea(){
+    const viewport=window.visualViewport;
+    if(running && viewport && viewport.height < innerHeight - 100){
+      sea.style.minHeight='0';
+      sea.style.height=Math.max(170,viewport.height-sea.getBoundingClientRect().top+viewport.offsetTop-18)+'px';
+    }else{
+      sea.style.minHeight='';
+      sea.style.height='';
+    }
+  }
+  window.visualViewport?.addEventListener('resize',fitSea);
+
   function start(){
     active.slice().forEach(remove);active=[];target=null;score=0;lives=3;spawnAcc=0;lastT=0;combo=0;
     $('ts-score').textContent='⭐ 0';$('ts-lives').textContent='❤️❤️❤️';$('ts-level').textContent='🌊 Level 1';updBuf();
@@ -166,7 +179,7 @@ body{font-family:var(--fs);color:var(--tx);min-height:100vh;
     raf=requestAnimationFrame(frame);
   }
   function gameOver(){
-    running=false;cancelAnimationFrame(raf);sOver();
+    running=false;input.blur();fitSea();cancelAnimationFrame(raf);sOver();
     active.slice().forEach(remove);
     $('ts-title').textContent='Game over!';
     $('ts-sub').innerHTML='Nice typing! 🦈';
